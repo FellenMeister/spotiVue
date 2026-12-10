@@ -1,11 +1,7 @@
 <script setup lang="ts">
+import DefaultLayout from '@/layouts/DefaultLayout.vue';
 </script>
 
 <template>
-    <v-app>
-        <v-app-bar title="SpotiVue" />
-        <v-main>
-            <router-view />
-        </v-main>
-    </v-app>
+    <default-layout />
 </template>

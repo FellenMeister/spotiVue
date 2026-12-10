@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Foundations\Auth\Providers;
+namespace App\Foundations\Auth;
 
 use Illuminate\Support\ServiceProvider;
 

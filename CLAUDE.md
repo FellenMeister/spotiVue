@@ -60,7 +60,6 @@ Example for `Product` (a module):
 | Hydrators | `app/Modules/Products/Hydrators` |
 | Repositories | `app/Modules/Products/Repositories` |
 | Services | `app/Modules/Products/Services` |
-| Providers | `app/Modules/Products/Providers` |
 | … | `app/Modules/Products/<ClassKindPlural>` |
 
 Exception: Controllers and Requests get an extra `Http` parent folder:
@@ -78,7 +77,7 @@ When adding a new kind of class that has no folder yet, create a new plural fold
 
 #### Service providers
 
-- Every type folder (`app/Foundations/<Type>`, `app/Modules/<Type>`) and every client folder (`app/Webservices/<ClientName>`) gets its own service provider named `<Name>ServiceProvider`, in its `Providers` folder (e.g. `app/Webservices/Spotify/Providers/SpotifyServiceProvider.php`). Bind that folder's interfaces to their classes in it.
+- Every type folder (`app/Foundations/<Type>`, `app/Modules/<Type>`) and every client folder (`app/Webservices/<ClientName>`) gets its own service provider named `<Name>ServiceProvider`, placed directly in that folder, not in a subfolder (e.g. `app/Webservices/Spotify/SpotifyServiceProvider.php`, `app/Foundations/Auth/AuthServiceProvider.php`). Bind that folder's interfaces to their classes in it.
 - Register these providers in `App\Providers\AppServiceProvider::register()` with `$this->app->register(...)`, grouped by main folder and separated by the comments `// Foundations`, `// Modules` and `// Clients`.
 
 ## Frontend: CMS (Vue + TypeScript + Vuetify)
@@ -90,13 +89,18 @@ When adding a new kind of class that has no folder yet, create a new plural fold
 - Use Pinia for state management.
 - Code must pass ESLint without errors.
 - Write CMS tests with Vitest and Vue Test Utils.
-- Structure under `resources/vue`: `pages/`, `components/`, `layouts/`, `router/`, `plugins/`, `types/`. Entry point is `app.ts`. Use the `@` alias for imports.
+- Structure under `resources/vue`. Entry point is `app.ts`. Use the `@` alias for imports.
+  - Feature folders (e.g. `auth/`, `dashboard/`) hold their own `screens/` (routed pages), `components/` (individual components) and `stores/` (Pinia).
+  - `models/`: TypeScript models extending the abstract `Model`. `repositories/`: repositories extending the abstract `AbstractRepository`, which performs the backend call; each module can have its own repository.
+  - Shared: `components/`, `layouts/`, `router/`, `plugins/`, `types/`, `tests/` (Vitest, mirroring the folders above).
 - Routing via Vue Router; Laravel serves `resources/views/app.blade.php` for all non-`/api` routes (see `routes/web.php`).
-- HTTP calls use axios (configured in `bootstrap.ts`) with typed responses.
+- HTTP calls go through repositories, which use axios (configured in `bootstrap.ts`) with typed responses.
 
 ## Commands
 
 - `npm run dev` – Vite dev server
 - `npm run build` – type-check (`vue-tsc`) and build
 - `npm run typecheck` – type-check only
+- `npm run lint` – ESLint
+- `npm run test` – Vitest
 - `composer dev` – full local dev stack

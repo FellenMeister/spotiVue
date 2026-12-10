@@ -42,6 +42,11 @@ class AuthController extends Controller
         return new RedirectResponse('/');
     }
 
+    public function status(): JsonResponse
+    {
+        return new JsonResponse(['authenticated' => $this->spotifyAuthHelper->isAuthenticated()]);
+    }
+
     public function me(): JsonResponse
     {
         if (! $this->spotifyAuthHelper->isAuthenticated()) {

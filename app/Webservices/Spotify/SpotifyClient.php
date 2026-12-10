@@ -31,4 +31,9 @@ readonly class SpotifyClient extends AbstractClient implements SpotifyClientInte
     {
         return $this->call('me');
     }
+
+    public function getCurrentUserPlaylists(int $limit, int $offset): array
+    {
+        return $this->call('me/playlists', options: ['limit' => $limit, 'offset' => $offset]);
+    }
 }

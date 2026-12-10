@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Webservices\Spotify\Providers;
+namespace App\Webservices\Spotify;
 
 use App\Webservices\Spotify\Contracts\SpotifyAccountsClientInterface;
 use App\Webservices\Spotify\Contracts\SpotifyClientInterface;
@@ -8,8 +8,6 @@ use App\Webservices\Spotify\Helpers\Contracts\SpotifyAuthHelperInterface;
 use App\Webservices\Spotify\Helpers\SpotifyAuthHelper;
 use App\Webservices\Spotify\Middlewares\Contracts\SpotifyAuthorizationMiddlewareInterface;
 use App\Webservices\Spotify\Middlewares\SpotifyAuthorizationMiddleware;
-use App\Webservices\Spotify\SpotifyAccountsClient;
-use App\Webservices\Spotify\SpotifyClient;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
