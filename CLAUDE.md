@@ -6,6 +6,7 @@ Code rules for this project. Follow them for all new and changed code.
 
 - Write all code, comments and identifiers in English.
 - Do not add new dependencies (Composer or npm) without asking first.
+- Claude Code must never commit changes. Leave all changes uncommitted for the user to review and commit.
 
 ## Backend: Laravel 12 + Doctrine
 
@@ -18,6 +19,13 @@ Code rules for this project. Follow them for all new and changed code.
 
 - Use full type hints everywhere: parameters, return types and properties.
 - Use constructor injection only for dependencies. Do not use facades or the `app()` / `resolve()` helpers inside classes.
+
+### Interfaces (contracts)
+
+- Every backend class for which code standards recommend an interface (e.g. transformers, hydrators, repositories, services, clients, helpers) must implement an interface.
+- The interface lives in a `Contracts` folder inside the class's own folder and is named `<ClassName>Interface`.
+  Example: `app/Products/Transformers/ExampleTransformer.php` implements `app/Products/Transformers/Contracts/ExampleTransformerInterface.php` (namespace `App\Products\Transformers\Contracts`).
+- Depend on the interface, not the concrete class, when injecting.
 
 ### Testing (backend)
 
@@ -51,6 +59,10 @@ Exception: Controllers and Requests get an extra `Http` parent folder:
 - Requests → `app/<TypeNamePlural>/Http/Requests` (e.g. `app/Products/Http/Requests`)
 
 Entities stay in `app/Entities` (see above).
+
+Exception: Client classes (clients for external services, e.g. Spotify) live in the `Webservices` folder, grouped per client name:
+
+`app/Webservices/<ClientName>/...` (e.g. `app/Webservices/Spotify/SpotifyClient.php`, namespace `App\Webservices\Spotify`)
 
 When adding a new kind of class that has no folder yet, create a new plural folder for it inside the type's folder (e.g. `app/Products/Validators`). Namespaces match the folder structure (e.g. `App\Products\Transformers`, `App\Products\Http\Controllers`).
 
