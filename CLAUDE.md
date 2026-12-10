@@ -19,6 +19,10 @@ Code rules for this project. Follow them for all new and changed code.
 
 - Use full type hints everywhere: parameters, return types and properties.
 - Use constructor injection only for dependencies. Do not use facades or the `app()` / `resolve()` helpers inside classes.
+- Inject the target class directly. Do not inject a `Closure` that lazily resolves a class (e.g. documented as `@param Closure(): FooInterface`). Solve circular dependencies by splitting classes, not with a `Closure`.
+- Make a class `readonly` whenever possible (`readonly class Foo`); promoted properties then need no separate `readonly`. If a class cannot be readonly (e.g. it extends a non-readonly class such as a controller), mark its properties `readonly` instead.
+- Always add a type to class constants (e.g. `private const string BASE_PATH = '/v1';`).
+- Name constructor-injected parameters after the class in camelCase, without `Interface` (e.g. `SpotifyClientInterface $spotifyClient`, not `$client`).
 
 ### Interfaces (contracts)
 
@@ -39,24 +43,30 @@ Code rules for this project. Follow them for all new and changed code.
 
 ### Folder structure (PHP)
 
-Code is grouped per type name (plural) under `app/`, and inside that every kind of class gets its own folder:
+Code is grouped per type name (plural) in one of two main folders under `app/`:
 
-`app/<TypeNamePlural>/<ClassKindPlural>`
+- `app/Foundations/<TypeNamePlural>`: types that are a foundation of the app (e.g. `app/Foundations/Auth`).
+- `app/Modules/<TypeNamePlural>`: types that can be seen as a single feature of the app (e.g. `app/Modules/Products`).
 
-Example for `Product`:
+Inside the type folder every kind of class gets its own folder:
+
+`app/<Foundations|Modules>/<TypeNamePlural>/<ClassKindPlural>`
+
+Example for `Product` (a module):
 
 | Kind | Folder |
 | --- | --- |
-| Transformers | `app/Products/Transformers` |
-| Hydrators | `app/Products/Hydrators` |
-| Repositories | `app/Products/Repositories` |
-| Services | `app/Products/Services` |
-| … | `app/Products/<ClassKindPlural>` |
+| Transformers | `app/Modules/Products/Transformers` |
+| Hydrators | `app/Modules/Products/Hydrators` |
+| Repositories | `app/Modules/Products/Repositories` |
+| Services | `app/Modules/Products/Services` |
+| Providers | `app/Modules/Products/Providers` |
+| … | `app/Modules/Products/<ClassKindPlural>` |
 
 Exception: Controllers and Requests get an extra `Http` parent folder:
 
-- Controllers → `app/<TypeNamePlural>/Http/Controllers` (e.g. `app/Products/Http/Controllers`)
-- Requests → `app/<TypeNamePlural>/Http/Requests` (e.g. `app/Products/Http/Requests`)
+- Controllers → `app/<Foundations|Modules>/<TypeNamePlural>/Http/Controllers` (e.g. `app/Foundations/Auth/Http/Controllers`)
+- Requests → `app/<Foundations|Modules>/<TypeNamePlural>/Http/Requests` (e.g. `app/Modules/Products/Http/Requests`)
 
 Entities stay in `app/Entities` (see above).
 
@@ -64,7 +74,12 @@ Exception: Client classes (clients for external services, e.g. Spotify) live in 
 
 `app/Webservices/<ClientName>/...` (e.g. `app/Webservices/Spotify/SpotifyClient.php`, namespace `App\Webservices\Spotify`)
 
-When adding a new kind of class that has no folder yet, create a new plural folder for it inside the type's folder (e.g. `app/Products/Validators`). Namespaces match the folder structure (e.g. `App\Products\Transformers`, `App\Products\Http\Controllers`).
+When adding a new kind of class that has no folder yet, create a new plural folder for it inside the type's folder (e.g. `app/Modules/Products/Validators`). Namespaces match the folder structure (e.g. `App\Modules\Products\Transformers`, `App\Foundations\Auth\Http\Controllers`).
+
+#### Service providers
+
+- Every type folder (`app/Foundations/<Type>`, `app/Modules/<Type>`) and every client folder (`app/Webservices/<ClientName>`) gets its own service provider named `<Name>ServiceProvider`, in its `Providers` folder (e.g. `app/Webservices/Spotify/Providers/SpotifyServiceProvider.php`). Bind that folder's interfaces to their classes in it.
+- Register these providers in `App\Providers\AppServiceProvider::register()` with `$this->app->register(...)`, grouped by main folder and separated by the comments `// Foundations`, `// Modules` and `// Clients`.
 
 ## Frontend: CMS (Vue + TypeScript + Vuetify)
 
