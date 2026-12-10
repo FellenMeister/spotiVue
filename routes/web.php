@@ -2,6 +2,5 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// SPA entry point: Vue Router handles all client-side routes.
+Route::view('/{any?}', 'app')->where('any', '^(?!api).*$');
