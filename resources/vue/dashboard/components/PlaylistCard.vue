@@ -9,11 +9,19 @@ defineProps<{
 <template>
     <v-card
         class="h-100"
-        :href="playlist.url ?? undefined"
         rounded="lg"
-        target="_blank"
+        :to="playlist.id ? { name: 'playlist-detail', params: { id: playlist.id } } : undefined"
     >
         <v-img v-if="playlist.imageUrl" aspect-ratio="1" cover :src="playlist.imageUrl" />
+        <v-sheet
+            v-else-if="playlist.isLikedSongs"
+            aspect-ratio="1"
+            class="d-flex align-center justify-center"
+            color="primary"
+            data-testid="liked-songs-cover"
+        >
+            <v-icon icon="mdi-heart" size="64" />
+        </v-sheet>
         <v-sheet
             v-else
             aspect-ratio="1"

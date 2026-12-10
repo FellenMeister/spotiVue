@@ -1,7 +1,14 @@
 import { Model } from '@/models/Model';
 import type { PlaylistData } from '@/types/api';
 
+/** Reserved ID of the virtual playlist with the user's saved tracks (see the backend PlaylistDetailServiceInterface). */
+export const LIKED_SONGS_ID = 'liked';
+
 export class Playlist extends Model<PlaylistData> {
+    get isLikedSongs(): boolean {
+        return this.attributes.id === LIKED_SONGS_ID;
+    }
+
     get id(): string | null {
         return this.attributes.id;
     }

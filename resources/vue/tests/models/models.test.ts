@@ -50,3 +50,10 @@ describe('Playlist', () => {
         expect(playlist.toJSON()).toEqual(playlistData);
     });
 });
+
+describe('Playlist liked songs', () => {
+    it('recognizes the reserved liked songs id', () => {
+        expect(new Playlist({ ...playlistData, id: 'liked' }).isLikedSongs).toBe(true);
+        expect(new Playlist(playlistData).isLikedSongs).toBe(false);
+    });
+});

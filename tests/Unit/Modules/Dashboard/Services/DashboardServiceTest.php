@@ -5,6 +5,7 @@ namespace Tests\Unit\Modules\Dashboard\Services;
 use App\Modules\Dashboard\Services\DashboardService;
 use App\Modules\Dashboard\Transformers\PlaylistTransformer;
 use App\Modules\Dashboard\Transformers\ProfileTransformer;
+use App\Webservices\Exceptions\ClientException;
 use App\Webservices\Spotify\Contracts\SpotifyClientInterface;
 use Mockery;
 use Mockery\MockInterface;
@@ -22,6 +23,7 @@ class DashboardServiceTest extends TestCase
 
         $this->spotifyClient = Mockery::mock(SpotifyClientInterface::class);
         $this->service = new DashboardService($this->spotifyClient, new ProfileTransformer, new PlaylistTransformer);
+        $this->spotifyClient->shouldReceive('getSavedTracks')->with(1, 0)->andReturn(['total' => 7])->byDefault();
     }
 
     protected function tearDown(): void
@@ -50,7 +52,8 @@ class DashboardServiceTest extends TestCase
 
         $playlists = $this->service->getPlaylists();
 
-        $this->assertSame(['a', 'b'], array_column($playlists, 'id'));
+        $this->assertSame(['liked', 'a', 'b'], array_column($playlists, 'id'));
+        $this->assertSame(7, $playlists[0]['trackCount']);
     }
 
     public function test_get_playlists_stops_on_empty_page(): void
@@ -60,6 +63,17 @@ class DashboardServiceTest extends TestCase
             'next' => 'https://api.spotify.test/next',
         ]);
 
-        $this->assertSame([], $this->service->getPlaylists());
+        $this->assertSame(['liked'], array_column($this->service->getPlaylists(), 'id'));
+    }
+
+    public function test_liked_songs_are_left_out_when_they_cannot_be_read(): void
+    {
+        $this->spotifyClient->shouldReceive('getSavedTracks')->with(1, 0)->andThrow(new ClientException('forbidden'));
+        $this->spotifyClient->shouldReceive('getCurrentUserPlaylists')->once()->andReturn([
+            'items' => [['id' => 'a', 'name' => 'A']],
+            'next' => null,
+        ]);
+
+        $this->assertSame(['a'], array_column($this->service->getPlaylists(), 'id'));
     }
 }

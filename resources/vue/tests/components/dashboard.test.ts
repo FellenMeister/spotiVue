@@ -44,3 +44,13 @@ describe('PlaylistGrid', () => {
         expect(wrapper.find('[data-testid="no-playlists"]').exists()).toBe(true);
     });
 });
+
+describe('PlaylistCard cover', () => {
+    it('shows a heart cover for the liked songs playlist only', () => {
+        const liked = mount(PlaylistGrid, { props: { playlists: [makePlaylist('liked', 'Liked Songs')] }, global });
+        const regular = mount(PlaylistGrid, { props: { playlists: [makePlaylist('1', 'Chill')] }, global });
+
+        expect(liked.find('[data-testid="liked-songs-cover"]').exists()).toBe(true);
+        expect(regular.find('[data-testid="liked-songs-cover"]').exists()).toBe(false);
+    });
+});

@@ -36,4 +36,24 @@ readonly class SpotifyClient extends AbstractClient implements SpotifyClientInte
     {
         return $this->call('me/playlists', options: ['limit' => $limit, 'offset' => $offset]);
     }
+
+    public function getSavedTracks(int $limit, int $offset): array
+    {
+        return $this->call('me/tracks', options: ['limit' => $limit, 'offset' => $offset]);
+    }
+
+    public function getPlaylist(string $playlistId): array
+    {
+        return $this->call('playlists/'.rawurlencode($playlistId), options: ['fields' => 'id,name,description,images,owner,public,external_urls,tracks.total']);
+    }
+
+    public function getPlaylistTracks(string $playlistId, int $limit, int $offset): array
+    {
+        return $this->call('playlists/'.rawurlencode($playlistId).'/tracks', options: ['limit' => $limit, 'offset' => $offset]);
+    }
+
+    public function getArtists(array $artistIds): array
+    {
+        return $this->call('artists', options: ['ids' => implode(',', $artistIds)]);
+    }
 }

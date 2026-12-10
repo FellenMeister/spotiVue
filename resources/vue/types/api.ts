@@ -25,3 +25,25 @@ export interface PlaylistData {
     isPublic: boolean;
     url: string | null;
 }
+
+export interface TrackData {
+    id: string;
+    title: string;
+    artists: string[];
+    album: string | null;
+    imageUrl: string | null;
+    durationMs: number;
+    releaseYear: number | null;
+    decade: string | null;
+    genres: string[];
+    moods: string[];
+    url: string | null;
+    addedAt: string | null;
+}
+
+export interface TrackBatchData {
+    tracks: TrackData[];
+    total: number;
+    /** Offset of the next batch, null when this was the last one. */
+    nextOffset: number | null;
+}
